@@ -598,7 +598,7 @@ body.has-toc.toc-open .reader {
   margin: 24px auto;
 }
 
-.article svg,
+.article svg:not(.katex svg),
 .article .epub-svg {
   max-width: 100%;
   height: auto;
@@ -989,4 +989,28 @@ body.immersive .topbar {
 
 body.immersive .reader .article {
   padding-top: 56px; /* reduced top padding without topbar */
+}
+
+/* ============================================================
+   Math (KaTeX)
+   ============================================================ */
+.article .katex {
+  color: var(--text);
+  font-size: 1.08em;
+}
+
+.article .katex-display {
+  margin: 0.85em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15em 0;
+}
+
+.article p > .katex-display:only-child {
+  margin: 0.65em 0;
+}
+
+.article .math-fallback {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }
