@@ -29,8 +29,10 @@ clang \
   "${ROOT_DIR}/tests/wkwebview_epub_smoke.m" \
   -o "${WK_RUNNER}"
 
-echo "Running WKWebView EPUB smoke test..."
+echo "Running WKWebView smoke tests..."
 "${WK_RUNNER}" "${ROOT_DIR}" "${ROOT_DIR}/tests/wkwebview_markdown_smoke.js"
+"${WK_RUNNER}" "${ROOT_DIR}" "${ROOT_DIR}/tests/wkwebview_math_smoke.js"
+"${WK_RUNNER}" "${ROOT_DIR}" "${ROOT_DIR}/tests/wkwebview_complex_math_smoke.js"
 "${WK_RUNNER}" "${ROOT_DIR}" "${ROOT_DIR}/tests/wkwebview_epub_smoke.js"
 
 echo "Building BabyReader..."

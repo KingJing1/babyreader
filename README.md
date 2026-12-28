@@ -18,6 +18,7 @@ A native macOS EPUB reader and Markdown editor with warm themes and highlighting
 - **Highlighting** — select text in EPUB to highlight; highlights persist across sessions, auto-save to `~/Documents/BabyReader/` as Markdown, and export via Cmd+Shift+E
 - **Reading position** — remembers where you left off in every file via scroll position
 - **Reading-first, editing-ready** — opens to rendered view; Cmd+E toggles a full editor with auto-save (Markdown/TXT only; EPUB is read-only)
+- **LaTeX math** — renders inline and block equations locally with bundled KaTeX
 - **Multi-window + Split View** — independent macOS windows; supports native full-screen Split View
 - **Font scaling** — Cmd+/Cmd- zoom, rem-based typography that scales cleanly
 - **File association** — double-click `.md`, `.txt`, `.epub` to open directly
@@ -89,6 +90,8 @@ open -a BabyReader ~/path/to/article.md
 open -a BabyReader ~/path/to/book.epub
 ```
 
+In Markdown, use `$x^2$` or `\(x^2\)` for inline math and `$$...$$` or `\[...\]` for display math. Reading view and live preview use the bundled KaTeX 0.16.22 renderer and fonts offline. Use backticks to show literal formula source.
+
 **Keyboard shortcuts:**
 
 - `Cmd+O` — open file
@@ -114,12 +117,15 @@ babyreader/
 │   └── lib/
 │       ├── marked.min.js   # Markdown parser
 │       ├── jszip.min.js    # EPUB/ZIP parser
-│       └── epub.min.js     # epub.js (bundled, reserved for future paginated mode)
+│       ├── epub.min.js     # epub.js (bundled, reserved for future paginated mode)
+│       └── katex/          # Offline math renderer, styles, fonts and license
 ├── scripts/
 │   ├── build.sh        # Compile, bundle, install, sign, register
 │   └── test.sh         # JS/parser checks, WKWebView smoke test, build
 └── tests/
     ├── epub-parser.test.js
+    ├── wkwebview_math_smoke.js
+    ├── wkwebview_complex_math_smoke.js
     ├── wkwebview_epub_smoke.js
     └── wkwebview_epub_smoke.m
 ```

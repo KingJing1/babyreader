@@ -1161,6 +1161,75 @@ async function parseEpub(base64data) {
 /* ============================================================
    Marked Configuration
    ============================================================ */
+function renderMathToHtml({ text, raw, displayMode }) {
+  try {
+    return katex.renderToString(text, {
+      displayMode,
+      throwOnError: true,
+      strict: 'ignore'
+    });
+  } catch (error) {
+    console.warn('Could not render math:', error);
+    return `<span class="math-fallback">${escapeHtml(raw)}</span>`;
+  }
+}
+
+// Tokenize standalone display blocks before Markdown interprets lines
+// starting with +, - or = as list items or heading underlines.
+function createDisplayMathExtension() {
+  return {
+    name: 'babyReaderDisplayMath',
+    level: 'block',
+    start(src) {
+      const index = src.search(/\n {0,3}(?:\$\$|\\\[)[ \t]*\n/);
+      if (index !== -1) return index + 1;
+    },
+    tokenizer(src) {
+      const match = /^ {0,3}\$\$[ \t]*\n([\s\S]*?)\n {0,3}\$\$[ \t]*(?:\n|$)/.exec(src)
+        || /^ {0,3}\\\[[ \t]*\n([\s\S]*?)\n {0,3}\\\][ \t]*(?:\n|$)/.exec(src);
+      if (match) {
+        return { type: 'babyReaderDisplayMath', raw: match[0], text: match[1].trim(), displayMode: true };
+      }
+    },
+    renderer: renderMathToHtml
+  };
+}
+
+function createMathExtension() {
+  return {
+    name: 'babyReaderMath',
+    level: 'inline',
+    start(src) {
+      const match = src.match(/\$|\\[\(\[]/);
+      return match ? match.index : undefined;
+    },
+    tokenizer(src) {
+      // Display math within a paragraph
+      let match = /^\$\$([\s\S]+?)\$\$/.exec(src);
+      if (match) {
+        return { type: 'babyReaderMath', raw: match[0], text: match[1].trim(), displayMode: true };
+      }
+
+      // Inline math: keep dollar amounts such as "$5 and $10" as plain text.
+      match = /^\$(?!\$)(\S(?:\\[\s\S]|[^\\$`\n])*?)\$(?!\w)/.exec(src);
+      if (match && !/\s$/.test(match[1])) {
+        return { type: 'babyReaderMath', raw: match[0], text: match[1], displayMode: false };
+      }
+
+      // LaTeX-style inline and display delimiters: \(...\) and \[...\]
+      match = /^\\\(([\s\S]+?)\\\)/.exec(src);
+      if (match) {
+        return { type: 'babyReaderMath', raw: match[0], text: match[1].trim(), displayMode: false };
+      }
+      match = /^\\\[([\s\S]+?)\\\]/.exec(src);
+      if (match) {
+        return { type: 'babyReaderMath', raw: match[0], text: match[1].trim(), displayMode: true };
+      }
+    },
+    renderer: renderMathToHtml
+  };
+}
+
 function configureMarked() {
   if (typeof marked === 'undefined') return;
 
@@ -1168,6 +1237,11 @@ function configureMarked() {
     gfm: true,
     breaks: false
   });
+
+  if (typeof katex !== 'undefined' && !configureMarked.mathInstalled) {
+    marked.use({ extensions: [createDisplayMathExtension(), createMathExtension()] });
+    configureMarked.mathInstalled = true;
+  }
 }
 
 /* ============================================================
